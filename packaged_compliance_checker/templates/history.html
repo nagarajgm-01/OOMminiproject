@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Reports' if reports_page else 'Compliance History' }}{% endblock %}
+{% block body %}
+{% include "_sidebar.html" %}
+<main class="main-content">
+  <div class="page-heading"><div><p class="eyebrow">{{ 'REPORT CENTER' if reports_page else 'RECORDS' }}</p><h1>{{ 'Compliance Reports' if reports_page else 'Compliance History' }}</h1></div></div>
+  {% if reports_page %}
+  <div class="row g-3 stats-row mb-4">
+    <div class="col-md-4"><div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-file-lines"></i></div><div><span>Total Reports</span><strong>{{ report_stats.total }}</strong></div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div><span>Compliant</span><strong>{{ report_stats.compliant }}</strong></div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-icon red"><i class="fa-solid fa-circle-xmark"></i></div><div><span>Non-Compliant</span><strong>{{ report_stats.non_compliant }}</strong></div></div></div>
+  </div>
+  {% endif %}
+  <div class="panel">
+    <div class="panel-toolbar">
+      <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="historySearch" placeholder="Search products..."></div>
+      <div class="filter-buttons">
+        <button class="btn filter-btn active" data-filter="all">All</button>
+        <button class="btn filter-btn" data-filter="COMPLIANT">Compliant</button>
+        <button class="btn filter-btn" data-filter="NON-COMPLIANT">Non-Compliant</button>
+      </div>
+    </div>
+    {% if inspections %}
+    <div class="table-responsive">
+      <table class="table align-middle" id="historyTable">
+        <thead><tr><th>Inspection ID</th><th>Product Name</th><th>Inspection Date</th><th>Compliance Status</th><th>Violations</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for item in inspections %}
+          <tr data-status="{{ item.compliance_status }}" data-name="{{ item.product_name|lower }}">
+            <td>#{{ '%04d'|format(item.id) }}</td><td><strong>{{ item.product_name }}</strong></td><td>{{ item.scan_date.strftime('%d %b %Y') }}</td>
+            <td><span class="status-badge {{ 'compliant' if item.compliance_status == 'COMPLIANT' else ('needs-review' if item.compliance_status == 'NEEDS MANUAL REVIEW' else 'non-compliant') }}">{{ item.compliance_status }}</span></td>
+            <td><span class="violation-count">{{ item.violation_details|fromjson|length if item.violation_details else 0 }}</span></td>
+            <td><a class="action-btn" href="{{ url_for('report', inspection_id=item.id) }}" title="View report"><i class="fa-solid fa-file-lines"></i></a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state"><i class="fa-solid fa-clock-rotate-left"></i><h3>No records found</h3><p>Completed scans will appear here.</p></div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block body %}
+{% include "_sidebar.html" %}
+<main class="main-content">
+  <div class="page-heading">
+    <div><p class="eyebrow">ADMINISTRATION</p><h1>Manage Users</h1></div>
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#createUserModal"><i class="fa-solid fa-user-plus me-2"></i>Add User</button>
+  </div>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+  {% endfor %}
+  <div class="panel">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>User</th><th>Username</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for account in users %}
+          <tr>
+            <td><strong>{{ account.full_name or account.username }}</strong></td>
+            <td>{{ account.username }}</td>
+            <td><span class="status-badge {{ 'compliant' if account.role == 'Administrator' else 'needs-review' }}">{{ account.role }}</span></td>
+            <td>{{ account.created_at.strftime('%d %b %Y') if account.created_at else '-' }}</td>
+            <td>
+              <button class="action-btn edit-user" title="Edit user" type="button" data-id="{{ account.id }}" data-name="{{ account.full_name or '' }}" data-username="{{ account.username }}" data-role="{{ account.role }}"><i class="fa-solid fa-pencil"></i></button>
+              {% if account.username != 'admin' and account.id != session.get('user_id') %}
+              <form method="post" class="d-inline" onsubmit="return confirm('Delete this user account?')">
+                <input type="hidden" name="action" value="delete"><input type="hidden" name="user_id" value="{{ account.id }}">
+                <button class="action-btn text-danger" title="Delete user" type="submit"><i class="fa-solid fa-trash"></i></button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="modal fade" id="createUserModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="post">
+  <input type="hidden" name="action" value="create">
+  <div class="modal-header"><h5 class="modal-title">Create User Account</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="form-label">Full Name</label><input class="form-control mb-3" name="full_name" required>
+    <label class="form-label">Username</label><input class="form-control mb-3" name="username" required>
+    <label class="form-label">Password</label><input class="form-control mb-3" type="password" name="password" minlength="6" required>
+    <label class="form-label">Role</label><select class="form-select" name="role"><option>Inspector</option><option>Administrator</option></select>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Create Account</button></div>
+</form></div></div>
+
+<div class="modal fade" id="editUserModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="post">
+  <input type="hidden" name="action" value="edit"><input type="hidden" name="user_id" id="editUserId">
+  <div class="modal-header"><h5 class="modal-title">Edit User Account</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <label class="form-label">Full Name</label><input class="form-control mb-3" name="full_name" id="editFullName" required>
+    <label class="form-label">Username</label><input class="form-control mb-3" name="username" id="editUsername" required>
+    <label class="form-label">New Password <span class="text-muted">(optional)</span></label><input class="form-control mb-3" type="password" name="password" minlength="6">
+    <label class="form-label">Role</label><select class="form-select" name="role" id="editRole"><option>Inspector</option><option>Administrator</option></select>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save Changes</button></div>
+</form></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".edit-user").forEach(button => button.addEventListener("click", () => {
+  document.getElementById("editUserId").value = button.dataset.id;
+  document.getElementById("editFullName").value = button.dataset.name;
+  document.getElementById("editUsername").value = button.dataset.username;
+  document.getElementById("editRole").value = button.dataset.role;
+  new bootstrap.Modal(document.getElementById("editUserModal")).show();
+}));
+</script>
+{% endblock %}

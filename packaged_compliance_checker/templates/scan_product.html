@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Scan Product{% endblock %}
+{% block body %}
+{% include "_sidebar.html" %}
+<main class="main-content">
+  <div class="page-heading"><div><p class="eyebrow">OCR INSPECTION</p><h1>Scan Packaged Product</h1></div></div>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+  {% endfor %}
+  <form method="post" enctype="multipart/form-data" id="scanForm">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="panel scan-panel">
+          <div class="upload-area" id="uploadArea">
+            <input type="file" id="imageInput" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+            <div class="upload-empty" id="uploadEmpty">
+              <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+              <h3>Drop a package image here</h3>
+              <p>or browse a JPG, JPEG or PNG file (maximum 10 MB)</p>
+              <button type="button" class="btn btn-primary" id="browseBtn"><i class="fa-solid fa-folder-open me-2"></i>Browse Files</button>
+            </div>
+            <div class="image-preview" id="imagePreview" hidden>
+              <img id="previewImg" alt="Selected product preview">
+              <button type="button" class="remove-preview" id="clearImage" title="Clear image"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+          <div class="scan-actions">
+            <button type="button" class="btn btn-outline-secondary" id="clearImageBottom"><i class="fa-solid fa-trash-can me-2"></i>Clear Image</button>
+            <button type="submit" class="btn btn-primary" id="scanButton"><i class="fa-solid fa-expand me-2"></i>Scan Product</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="panel info-panel">
+          <h3><i class="fa-solid fa-circle-info me-2"></i>Before scanning</h3>
+          <ul>
+            <li><i class="fa-solid fa-check"></i> Use clear, readable packaging text</li>
+            <li><i class="fa-solid fa-check"></i> Avoid glare and shadows</li>
+            <li><i class="fa-solid fa-check"></i> Keep declarations in the frame</li>
+            <li><i class="fa-solid fa-check"></i> JPG, JPEG and PNG are supported</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </form>
+  <div class="scan-loading" id="scanLoading" hidden>
+    <div class="spinner-border text-primary"></div><div><strong>Analyzing package...</strong><span>Preprocessing image and extracting declarations</span></div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/upload.js') }}"></script>{% endblock %}

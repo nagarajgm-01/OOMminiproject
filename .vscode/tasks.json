@@ -1,0 +1,101 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Restore Demo Image",
+			"type": "shell",
+			"command": "C:/Program Files/Python314/python.exe",
+			"args": [
+				"C:\\OOM Mini project\\make_demo_image.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Create Sample Assets",
+			"type": "shell",
+			"command": "C:/Program Files/Python314/python.exe",
+			"args": [
+				"C:\\OOM Mini project\\make_assets.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Generate Logo",
+			"type": "shell",
+			"command": "C:/Program Files/Python314/python.exe",
+			"args": [
+				"-c",
+				"from PIL import Image, ImageDraw; p='packaged_compliance_checker/static/images/logo.png'; i=Image.new('RGB',(128,128),'#2f6fed'); d=ImageDraw.Draw(i); d.rounded_rectangle((24,24,104,104),12,fill='white'); d.rectangle((45,50,83,78),fill='#2f6fed'); d.line((45,66,62,82,83,62),fill='#18a058',width=8); i.save(p)"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Install Project Packages",
+			"type": "shell",
+			"command": "C:/Program Files/Python314/python.exe",
+			"args": [
+				"-m",
+				"pip",
+				"install",
+				"Flask",
+				"Flask-SQLAlchemy",
+				"pytesseract",
+				"opencv-python",
+				"Pillow",
+				"numpy>=2.3.5",
+				"Werkzeug"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run Compliance Checker",
+			"type": "shell",
+			"command": "C:/Program Files/Python314/python.exe",
+			"args": [
+				"C:\\OOM Mini project\\packaged_compliance_checker\\app.py"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run packaged compliance checker",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"app.py"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start compliance checker server",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d \"C:\\OOM Mini project\\packaged_compliance_checker\" && python app.py"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start compliance checker Flask app",
+			"type": "shell",
+			"command": "Set-Location -LiteralPath 'C:\\OOM Mini project\\packaged_compliance_checker'; python app.py",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run packaged scanner tests",
+			"type": "shell",
+			"command": "Set-Location -LiteralPath 'C:\\OOM Mini project\\packaged_compliance_checker'; python -m unittest discover -s tests -v",
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

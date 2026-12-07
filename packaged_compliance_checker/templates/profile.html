@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block body %}
+{% include "_sidebar.html" %}
+<main class="main-content">
+  <div class="page-heading"><div><p class="eyebrow">ACCOUNT</p><h1>User Profile</h1></div></div>
+  <div class="profile-card panel">
+    <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+    <div><span>{{ user.role }}</span><h2>{{ user.full_name or user.username }}</h2><p>{{ user.username }} · {{ 'Full system access' if user.role == 'Administrator' else 'Inspector account' }}</p></div>
+  </div>
+</main>
+{% endblock %}

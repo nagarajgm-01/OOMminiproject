@@ -1,0 +1,17 @@
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo"><div><strong>Commodity</strong><span>Compliance</span></div></div>
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}"><i class="fa-solid fa-grid-2"></i><span>Dashboard</span></a>
+    <a href="{{ url_for('scan') }}" class="{{ 'active' if request.endpoint == 'scan' else '' }}"><i class="fa-solid fa-camera"></i><span>Scan Product</span></a>
+    <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint == 'history' else '' }}"><i class="fa-solid fa-clock-rotate-left"></i><span>Compliance History</span></a>
+    <a href="{{ url_for('reports') }}" class="{{ 'active' if request.endpoint in ['reports', 'report'] else '' }}"><i class="fa-solid fa-file-lines"></i><span>Reports</span></a>
+    <a href="{{ url_for('profile') }}" class="{{ 'active' if request.endpoint == 'profile' else '' }}"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+    {% if session.get('role') == 'Administrator' %}
+    <div class="sidebar-section">ADMINISTRATION</div>
+    <a href="{{ url_for('manage_users') }}" class="{{ 'active' if request.endpoint == 'manage_users' else '' }}"><i class="fa-solid fa-users-gear"></i><span>Manage Users</span></a>
+    <a href="{{ url_for('manage_rules') }}" class="{{ 'active' if request.endpoint == 'manage_rules' else '' }}"><i class="fa-solid fa-sliders"></i><span>Compliance Rules</span></a>
+    {% endif %}
+  </nav>
+  <a class="logout-link" href="{{ url_for('logout') }}"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Logout</span></a>
+</aside>
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>

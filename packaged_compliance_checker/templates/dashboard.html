@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+{% include "_sidebar.html" %}
+<main class="main-content">
+  <div class="page-heading">
+    <div><p class="eyebrow">OVERVIEW</p><h1>Compliance Dashboard</h1></div>
+    <a href="{{ url_for('scan') }}" class="btn btn-primary"><i class="fa-solid fa-camera me-2"></i>New Scan</a>
+  </div>
+  <div class="row g-3 stats-row">
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-box-open"></i></div><div><span>Total Scanned</span><strong>{{ stats.total }}</strong></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div><span>Compliant</span><strong>{{ stats.compliant }}</strong></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="stat-icon red"><i class="fa-solid fa-circle-xmark"></i></div><div><span>Non-Compliant</span><strong>{{ stats.non_compliant }}</strong></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div><div><span>Total Violations</span><strong>{{ stats.violations }}</strong></div></div></div>
+  </div>
+  <div class="panel mt-4">
+    <div class="panel-heading"><div><h2>Recent Inspections</h2><p>Latest packaged commodity checks</p></div></div>
+    {% if inspections %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Product Name</th><th>Scan Date</th><th>Status</th><th>Violations</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for item in inspections[:8] %}
+          {% set violations = item.violation_details and item.violation_details|length or 0 %}
+          <tr><td><strong>{{ item.product_name }}</strong></td><td>{{ item.scan_date.strftime('%d %b %Y, %I:%M %p') }}</td>
+          <td><span class="status-badge {{ item.compliance_status|lower|replace(' ', '-')|replace('needs-manual-review','needs-review') }}">{{ item.compliance_status }}</span></td>
+          <td>{{ item.violation_details|fromjson|length if item.violation_details else 0 }}</td>
+          <td><a class="action-btn" href="{{ url_for('result', inspection_id=item.id) }}" title="View result"><i class="fa-solid fa-eye"></i></a></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state"><i class="fa-solid fa-magnifying-glass"></i><h3>No inspections available yet</h3><p>Scan your first packaged product to begin.</p><a href="{{ url_for('scan') }}" class="btn btn-primary">Scan Product</a></div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

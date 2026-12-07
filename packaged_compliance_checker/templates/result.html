@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Inspection Result{% endblock %}
+{% block body %}
+{% include "_sidebar.html" %}
+<main class="main-content">
+  <div class="page-heading">
+    <div><p class="eyebrow">INSPECTION RESULT</p><h1>{{ inspection.product_name }}</h1></div>
+    <div class="heading-actions">
+      <a href="{{ url_for('scan') }}" class="btn btn-outline-primary"><i class="fa-solid fa-camera me-2"></i>Scan Another</a>
+      <a href="{{ url_for('report', inspection_id=inspection.id) }}" class="btn btn-primary"><i class="fa-solid fa-download me-2"></i>Download Report</a>
+    </div>
+  </div>
+  {% if demo_mode %}<div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation me-2"></i>OCR was unavailable or could not read enough text. Product details below are not filled with sample data; try a clearer image or enter details manually.</div>{% endif %}
+  {% if inspection.image_blurry %}<div class="alert alert-warning"><i class="fa-solid fa-eye me-2"></i>This image appears blurry. Detection may be incomplete; retake it in good light with the label in focus.</div>{% endif %}
+  {% if inspection.barcode != 'Not Detected' and not saved_product %}
+    <div class="alert alert-info"><i class="fa-solid fa-barcode me-2"></i>Barcode detected, but no matching product is saved yet. Verify the package details and add it to inventory.</div>
+  {% endif %}
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="panel product-preview">
+        <img src="{{ url_for('uploaded_file', filename=inspection.image_filename) }}" alt="Scanned product">
+        <div class="product-meta">
+          <span>Scan ID: <strong>#{{ '%04d'|format(inspection.id) }}</strong></span>
+          <span>{{ inspection.scan_date.strftime('%d %b %Y, %I:%M %p') }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="result-summary {{ inspection.compliance_status|lower|replace(' ', '-') }}">
+        <div><span>Compliance Status</span><h2><i class="{{ 'fa-circle-check' if inspection.compliance_status == 'COMPLIANT' else ('fa-triangle-exclamation' if inspection.compliance_status == 'NEEDS MANUAL REVIEW' else 'fa-circle-xmark') }} fa-solid me-2"></i>{{ inspection.compliance_status }}</h2></div>
+        <div class="score-ring" style="--score: {{ inspection.compliance_score * 3.6 }}deg"><div><strong>{{ inspection.compliance_score }}%</strong><span>Score</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel mt-4">
+    <div class="panel-heading">
+      <div><h2>Product Detection</h2><p>Details are read from package text or matched from the local product database.</p></div>
+      <span class="confidence-badge">{{ inspection.detection_confidence }}% evidence score</span>
+    </div>
+    <div class="detected-product-grid">
+      <div><span>Product</span><strong>{{ inspection.product_name }}</strong></div>
+      <div><span>Brand</span><strong>{{ inspection.brand }}</strong></div>
+      <div><span>Category</span><strong>{{ inspection.category }}</strong></div>
+      <div><span>Package size</span><strong>{{ inspection.net_quantity }}</strong></div>
+      <div><span>Package type</span><strong>{{ inspection.package_type or 'Not Detected' }}</strong></div>
+      <div><span>Barcode / QR</span><strong class="breakable">{{ inspection.barcode }}</strong></div>
+      <div><span>MRP</span><strong>{{ inspection.mrp }}</strong></div>
+      <div><span>Manufacturing date</span><strong>{{ inspection.manufacturing_date }}</strong></div>
+      <div><span>Expiry date</span><strong>{{ inspection.expiry_date }}</strong></div>
+      <div class="ingredients-field"><span>Ingredients</span><strong>{{ inspection.ingredients }}</strong></div>
+    </div>
+    <p class="form-text mt-3 mb-0">Evidence score is a simple OCR/barcode signal, not a calibrated machine-learning confidence.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a href="{{ url_for('scan') }}" class="btn btn-outline-primary"><i class="fa-solid fa-rotate me-2"></i>Scan Again</a>
+      <a href="{{ url_for('edit_scan_details', inspection_id=inspection.id) }}" class="btn btn-outline-secondary"><i class="fa-solid fa-pen me-2"></i>Edit Details</a>
+      {% if saved_product %}
+        <a href="{{ url_for('edit_product', product_id=saved_product.id) }}" class="btn btn-success"><i class="fa-solid fa-box me-2"></i>In Inventory · Edit</a>
+      {% else %}
+        <form method="post" action="{{ url_for('save_scanned_product', inspection_id=inspection.id) }}">
+          <button class="btn btn-primary" type="submit" name="action" value="save"><i class="fa-solid fa-floppy-disk me-2"></i>Save Product</button>
+        </form>
+        <form method="post" action="{{ url_for('save_scanned_product', inspection_id=inspection.id) }}">
+          <button class="btn btn-success" type="submit" name="action" value="inventory"><i class="fa-solid fa-box me-2"></i>Add to Inventory</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="row g-4 mt-1">
+    <div class="col-lg-8">
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Declaration Validation</h2><p>Simplified mandatory declaration checklist</p></div></div>
+        <div class="table-responsive">
+          <table class="table declaration-table">
+            <thead><tr><th>Declaration</th><th>Extracted Value</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for item in checklist %}
+              <tr><td><strong>{{ item.name }}</strong></td><td>{{ item.value }}</td><td><span class="status-badge {{ 'compliant' if item.status == 'Present' else 'non-compliant' }}">{{ item.status }}</span></td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Violations</h2><p>{{ violations|length }} issue(s) found</p></div></div>
+        {% if violations %}
+          {% for violation in violations %}
+          <div class="violation-item"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>{{ violation.name }}</strong><p>{{ violation.explanation }}</p></div></div>
+          {% endfor %}
+        {% else %}<div class="no-violations"><i class="fa-solid fa-shield-halved"></i><p>No violations detected</p></div>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="panel mt-4">
+    <div class="panel-heading"><div><h2>OCR Extracted Text</h2><p>Complete text detected from the package</p></div></div>
+    <pre class="ocr-output">{{ inspection.extracted_text or 'No text could be extracted.' }}</pre>
+  </div>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary mt-3"><i class="fa-solid fa-arrow-left me-2"></i>Back to Dashboard</a>
+</main>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Compliance Rules{% endblock %}
+{% block body %}
+{% include "_sidebar.html" %}
+<main class="main-content">
+  <div class="page-heading"><div><p class="eyebrow">ADMINISTRATION</p><h1>Compliance Rules</h1></div></div>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+  {% endfor %}
+  <div class="panel">
+    <div class="panel-heading"><div><h2>Mandatory Declaration Rules</h2><p>Enable or rename simplified prototype declarations</p></div></div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Rule Name</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for rule in rules %}
+          <tr>
+            <td><strong>{{ rule.label }}</strong><br><small class="text-muted">{{ rule.key }}</small></td>
+            <td><span class="status-badge {{ 'compliant' if rule.enabled else 'non-compliant' }}">{{ 'Enabled' if rule.enabled else 'Disabled' }}</span></td>
+            <td>
+              <form method="post" class="d-inline">
+                <input type="hidden" name="action" value="toggle"><input type="hidden" name="rule_id" value="{{ rule.id }}">
+                <button class="btn btn-sm {{ 'btn-outline-danger' if rule.enabled else 'btn-outline-success' }}" type="submit">{{ 'Disable' if rule.enabled else 'Enable' }}</button>
+              </form>
+              <button class="btn btn-sm btn-outline-primary edit-rule" type="button" data-id="{{ rule.id }}" data-label="{{ rule.label }}">Rename</button>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<div class="modal fade" id="editRuleModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="post">
+  <input type="hidden" name="action" value="edit"><input type="hidden" name="rule_id" id="editRuleId">
+  <div class="modal-header"><h5 class="modal-title">Rename Rule</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><label class="form-label">Rule Name</label><input class="form-control" name="label" id="editRuleLabel" required></div>
+  <div class="modal-footer"><button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save</button></div>
+</form></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".edit-rule").forEach(button => button.addEventListener("click", () => {
+  document.getElementById("editRuleId").value = button.dataset.id;
+  document.getElementById("editRuleLabel").value = button.dataset.label;
+  new bootstrap.Modal(document.getElementById("editRuleModal")).show();
+}));
+</script>
+{% endblock %}

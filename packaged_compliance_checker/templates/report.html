@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Compliance Report {{ inspection.id }}{% endblock %}
+{% block body %}
+<div class="report-page">
+  <div class="report-actions no-print">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-2"></i>Back</a>
+    <button onclick="window.print()" class="btn btn-primary"><i class="fa-solid fa-print me-2"></i>Print / Save PDF</button>
+  </div>
+  <article class="report-document">
+    <header class="report-header">
+      <div class="report-brand"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo"><div><strong>Packaged Commodity</strong><span>Compliance Report</span></div></div>
+      <div class="report-id"><span>REPORT ID</span><strong>#{{ '%04d'|format(inspection.id) }}</strong></div>
+    </header>
+    <section class="report-summary">
+      <img src="{{ url_for('uploaded_file', filename=inspection.image_filename) }}" alt="Product">
+      <div><span>Product Name</span><h1>{{ inspection.product_name }}</h1><p>Scanned {{ inspection.scan_date.strftime('%d %B %Y at %I:%M %p') }}</p></div>
+      <div class="report-status {{ inspection.compliance_status|lower|replace(' ', '-') }}"><span>Compliance Status</span><strong>{{ inspection.compliance_status }}</strong><p>Score: {{ inspection.compliance_score }}%</p></div>
+    </section>
+    <section>
+      <h2>Mandatory Declaration Checklist</h2>
+      <table class="report-table">
+        <thead><tr><th>Declaration</th><th>Extracted Value</th><th>Status</th></tr></thead>
+        <tbody>{% for item in checklist %}<tr><td>{{ item.name }}</td><td>{{ item.value }}</td><td><b>{{ item.status }}</b></td></tr>{% endfor %}</tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Violations</h2>
+      {% if violations %}<ul>{% for violation in violations %}<li><strong>{{ violation.name }}:</strong> {{ violation.explanation }}</li>{% endfor %}</ul>{% else %}<p>No violations detected.</p>{% endif %}
+    </section>
+    <section>
+      <h2>OCR Extracted Text</h2>
+      <pre class="report-ocr">{{ inspection.extracted_text or 'No text extracted.' }}</pre>
+    </section>
+    <footer class="report-disclaimer"><strong>Disclaimer:</strong> This is a college prototype using simplified rule-based validation, not a complete legal or regulatory certification.</footer>
+  </article>
+</div>
+{% endblock %}
